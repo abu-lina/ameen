@@ -23,10 +23,12 @@ fi
 case "$command" in
   status) lane_status "$@" ;;
   start) lane "$@" ;;
-  foreman) foreman "$@" ;;
   done) lane_done "$@" ;;
+  register) lane_register "$@" ;;
+  reply) lane_reply "$@" ;;
+  log) lane_log "$@" ;;
   *)
-    printf 'usage: scripts/lane {status|start <issue> <slug> [agent] [model]|foreman [copilot|devin] [model]|done <issue> [--force]}\n' >&2
+    printf 'usage: scripts/lane {status|start <issue> <slug> [claude] [model] [--background]|reply <issue> <answer>|log <issue> [lines]|register <issue> <block_id>|done <issue> [--force]}\n' >&2
     exit 2
     ;;
 esac
