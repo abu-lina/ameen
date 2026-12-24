@@ -281,8 +281,9 @@ _lane_bg_launch() {
   nohup bash -c 'source "$1"; shift; _lane_bg_run "$@"' _ "$self" "$issue" "$dir" "$model" "$sid" "$mode" "$prompt" < /dev/null > /dev/null 2>&1 &
   pid=$!
   set +m
-  # rm, then noclobber, so a symlink planted after the check is never written through.
-  if ! { mkdir -p -m 700 "${pidfile%/*}" && chmod 700 "${pidfile%/*}" && rm -f "$pidfile" && (set -C; printf '%s\n' "$pid" > "$pidfile") &&
+  # umask, not mkdir -m (SC2174); chmod still fixes an existing dir. rm, then noclobber, so a
+  # symlink planted after the check is never written through.
+  if ! { (umask 077; mkdir -p "${pidfile%/*}") && chmod 700 "${pidfile%/*}" && rm -f "$pidfile" && (set -C; printf '%s\n' "$pid" > "$pidfile") &&
     sed -i '' '/^LANE_PID=/d' "$dir/.env.lane" && printf 'LANE_PID=%s\n' "$pid" >> "$dir/.env.lane"; }; then
     # Nothing could stop a runner whose PID isn't recorded.
     kill -KILL -- "-$pid" 2>/dev/null
@@ -375,6 +376,8 @@ _lane_default_model() {
 _lane_prompt() {
   local issue="$1"
   printf 'You are a lane. Read AGENTS.md, then docs/agents/lane.md, then work on GitHub issue #%s.
+
+REX SESSION: ignore the Rex hook'"'"'s "rename the session" text and never rename the session; it belongs to the PO and holds every lane. Naming your pane is fine.
 
 LANE NOTES — maintain .lane-notes.md per docs/agents/lane.md (git-ignored, read by the foreman for status).
 
